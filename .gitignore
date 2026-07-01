@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build output
+dist/
+build/
+frontend/dist/
+api/dist/
+booking-service/target/
+
+# Env
+.env
+.env.local
+**/.env
+!**/.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / OS
+.DS_Store
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+
+# Mongo data (if mounted locally)
+data/
+mongo-data/
+
+# TS incremental build info
+*.tsbuildinfo
+
+# Claude Code local tooling config
+.claude/
