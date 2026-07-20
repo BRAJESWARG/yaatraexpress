@@ -22,6 +22,8 @@ export const experienceSchema = z.object({
   region: z.string().optional().default(''),
   durationDays: z.number().int().positive(),
   price: z.number().nonnegative(),
+  originalPrice: z.number().nonnegative().optional().default(0),
+  badge: z.string().optional().default(''),
   difficulty: z.enum(['Easy', 'Moderate', 'Challenging', 'Extreme']).default('Moderate'),
   rating: z.number().min(0).max(5).optional(),
   reviewCount: z.number().int().nonnegative().optional(),

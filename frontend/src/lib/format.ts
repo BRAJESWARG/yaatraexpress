@@ -25,3 +25,9 @@ export const categoryShort: Record<string, string> = {
   rafting: 'Rafting',
   paragliding: 'Paragliding',
 };
+
+/** Percentage discount when originalPrice is set above the current price. 0 if none. */
+export function discountPercent(price: number, originalPrice?: number): number {
+  if (!originalPrice || originalPrice <= price) return 0;
+  return Math.round(((originalPrice - price) / originalPrice) * 100);
+}

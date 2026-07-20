@@ -13,6 +13,8 @@ export interface ExperienceFormValues {
   region: string;
   durationDays: number;
   price: number;
+  originalPrice: number;
+  badge: string;
   difficulty: Experience['difficulty'];
   heroImage: string;
   shortDescription: string;
@@ -38,6 +40,8 @@ function toFormValues(exp?: Experience): ExperienceFormValues {
     region: exp?.region ?? '',
     durationDays: exp?.durationDays ?? 1,
     price: exp?.price ?? 0,
+    originalPrice: exp?.originalPrice ?? 0,
+    badge: exp?.badge ?? '',
     difficulty: exp?.difficulty ?? 'Moderate',
     heroImage: exp?.heroImage ?? '',
     shortDescription: exp?.shortDescription ?? '',
@@ -66,6 +70,8 @@ export function buildPayload(v: ExperienceFormValues): Partial<Experience> {
     region: v.region,
     durationDays: Number(v.durationDays),
     price: Number(v.price),
+    originalPrice: Number(v.originalPrice),
+    badge: v.badge,
     difficulty: v.difficulty,
     heroImage: v.heroImage,
     shortDescription: v.shortDescription,
@@ -145,6 +151,8 @@ export function AdminExperienceForm({ initial, onClose, onSubmit }: Props) {
           <Field label="Region"><input className="input" value={values.region} onChange={(e) => set('region', e.target.value)} /></Field>
           <Field label="Duration (days)"><input type="number" min={1} className="input" required value={values.durationDays} onChange={(e) => set('durationDays', Number(e.target.value))} /></Field>
           <Field label="Price (₹)"><input type="number" min={0} className="input" required value={values.price} onChange={(e) => set('price', Number(e.target.value))} /></Field>
+          <Field label="Original price (₹, 0 = no discount)"><input type="number" min={0} className="input" value={values.originalPrice} onChange={(e) => set('originalPrice', Number(e.target.value))} /></Field>
+          <Field label="Badge (e.g. ⭐ Best Seller)"><input className="input" value={values.badge} onChange={(e) => set('badge', e.target.value)} /></Field>
           <Field label="Best season"><input className="input" value={values.bestSeason} onChange={(e) => set('bestSeason', e.target.value)} /></Field>
           <Field label="Group size"><input className="input" value={values.groupSize} onChange={(e) => set('groupSize', e.target.value)} /></Field>
           <Field label="Max altitude"><input className="input" placeholder="e.g. 14,010 ft" value={values.maxAltitude} onChange={(e) => set('maxAltitude', e.target.value)} /></Field>

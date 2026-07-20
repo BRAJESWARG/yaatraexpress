@@ -9,6 +9,7 @@ const links = [
   { to: '/experiences', label: 'Experiences' },
   { to: '/experiences?category=trekking', label: 'Trekking' },
   { to: '/experiences?category=wildlife', label: 'Wildlife' },
+  { to: '/blog', label: 'Blog' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
 ];

@@ -2,10 +2,11 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Clock, MapPin, Mountain } from 'lucide-react';
 import type { Experience } from '@/types';
-import { formatINR, categoryShort } from '@/lib/format';
+import { formatINR, categoryShort, discountPercent } from '@/lib/format';
 import { Stars } from './Stars';
 
 export function ExperienceCard({ exp }: { exp: Experience }) {
+  const off = discountPercent(exp.price, exp.originalPrice);
   return (
     <motion.article
       whileHover={{ y: -6 }}
@@ -21,13 +22,30 @@ export function ExperienceCard({ exp }: { exp: Experience }) {
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-ink-950/80 via-transparent to-transparent" />
-          <span className="absolute left-4 top-4 chip bg-ink-950/70 capitalize backdrop-blur">
-            <Mountain className="h-3 w-3 text-ember-400" />
-            {categoryShort[exp.category]}
+
+          {/* Marketing badge (falls back to category) */}
+          <span className="absolute left-4 top-4 chip bg-ink-950/70 backdrop-blur">
+            {exp.badge ? (
+              <span className="font-semibold text-white">{exp.badge}</span>
+            ) : (
+              <>
+                <Mountain className="h-3 w-3 text-ember-400" />
+                <span className="capitalize">{categoryShort[exp.category]}</span>
+              </>
+            )}
           </span>
-          <span className="absolute right-4 top-4 rounded-full bg-ember-500 px-3 py-1 text-xs font-bold text-white shadow-glow">
-            {exp.difficulty}
-          </span>
+
+          {/* Discount pill or difficulty */}
+          {off > 0 ? (
+            <span className="absolute right-4 top-4 rounded-full bg-forest-500 px-3 py-1 text-xs font-bold text-white shadow-glow">
+              {off}% OFF
+            </span>
+          ) : (
+            <span className="absolute right-4 top-4 rounded-full bg-ember-500 px-3 py-1 text-xs font-bold text-white shadow-glow">
+              {exp.difficulty}
+            </span>
+          )}
+
           <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
             <Stars rating={exp.rating} count={exp.reviewCount} className="text-sm" />
           </div>
@@ -51,7 +69,12 @@ export function ExperienceCard({ exp }: { exp: Experience }) {
           <div className="mt-4 flex items-end justify-between border-t border-white/5 pt-4">
             <div>
               <span className="text-xs text-ink-400">from</span>
-              <p className="font-display text-xl font-bold text-white">{formatINR(exp.price)}</p>
+              <p className="flex items-center gap-2">
+                {off > 0 && (
+                  <span className="text-sm font-medium text-ink-500 line-through">{formatINR(exp.originalPrice)}</span>
+                )}
+                <span className="font-display text-xl font-bold text-white">{formatINR(exp.price)}</span>
+              </p>
               <span className="text-xs text-ink-400">per person</span>
             </div>
             <span className="btn-primary !px-5 !py-2.5 text-xs">View trip</span>

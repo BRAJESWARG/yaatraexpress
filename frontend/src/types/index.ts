@@ -16,6 +16,8 @@ export interface Experience {
   region: string;
   durationDays: number;
   price: number;
+  originalPrice: number;
+  badge: string;
   difficulty: 'Easy' | 'Moderate' | 'Challenging' | 'Extreme';
   rating: number;
   reviewCount: number;

@@ -17,7 +17,7 @@ import { Loader, EmptyState } from '@/components/Loader';
 import { Stars } from '@/components/Stars';
 import { Reveal } from '@/components/Reveal';
 import { BookingModal } from '@/components/BookingModal';
-import { formatINR, categoryLabels } from '@/lib/format';
+import { formatINR, categoryLabels, discountPercent } from '@/lib/format';
 import { whatsappLink } from '@/lib/constants';
 
 export default function ExperienceDetailPage() {
@@ -179,7 +179,17 @@ export default function ExperienceDetailPage() {
               <div className="flex items-end justify-between">
                 <div>
                   <span className="text-sm text-ink-400">from</span>
-                  <p className="font-display text-3xl font-extrabold text-white">{formatINR(exp.price)}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {discountPercent(exp.price, exp.originalPrice) > 0 && (
+                      <span className="text-base font-medium text-ink-500 line-through">{formatINR(exp.originalPrice)}</span>
+                    )}
+                    <p className="font-display text-3xl font-extrabold text-white">{formatINR(exp.price)}</p>
+                    {discountPercent(exp.price, exp.originalPrice) > 0 && (
+                      <span className="rounded-full bg-forest-500/20 px-2 py-0.5 text-xs font-bold text-forest-300">
+                        {discountPercent(exp.price, exp.originalPrice)}% OFF
+                      </span>
+                    )}
+                  </div>
                   <span className="text-sm text-ink-400">per person</span>
                 </div>
                 <Stars rating={exp.rating} />

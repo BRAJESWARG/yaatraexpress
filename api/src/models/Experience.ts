@@ -16,6 +16,8 @@ export interface ExperienceDoc extends Document {
   region: string;
   durationDays: number;
   price: number;
+  originalPrice: number;
+  badge: string;
   difficulty: 'Easy' | 'Moderate' | 'Challenging' | 'Extreme';
   rating: number;
   reviewCount: number;
@@ -61,6 +63,8 @@ const experienceSchema = new Schema<ExperienceDoc>(
     region: { type: String, default: '' },
     durationDays: { type: Number, required: true },
     price: { type: Number, required: true },
+    originalPrice: { type: Number, default: 0 },
+    badge: { type: String, default: '' },
     difficulty: {
       type: String,
       enum: ['Easy', 'Moderate', 'Challenging', 'Extreme'],

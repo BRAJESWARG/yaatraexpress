@@ -1,14 +1,18 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, ChevronDown, ShieldCheck, Compass, HeartHandshake, Quote } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, ShieldCheck, Compass, HeartHandshake, Quote, Plus, MessageCircle } from 'lucide-react';
+import { whatsappLink } from '@/lib/constants';
 import { fetchExperiences } from '@/lib/queries';
 import { ExperienceCard } from '@/components/ExperienceCard';
 import { SectionHeading } from '@/components/SectionHeading';
 import { Reveal } from '@/components/Reveal';
 import { Loader } from '@/components/Loader';
-import { categories, stats, valueProps, testimonials, faqs, galleryImages } from '@/data/content';
+import { categories, stats, valueProps, testimonials, faqs, galleryImages, heroMetrics } from '@/data/content';
 import { TrendingSpotlight } from '@/components/TrendingSpotlight';
+import { ActivitiesSection } from '@/components/ActivitiesSection';
+import { WildlifeSpotlight } from '@/components/WildlifeSpotlight';
+import { BookingStepsSection } from '@/components/BookingStepsSection';
 import { useState } from 'react';
 
 export default function HomePage() {
@@ -31,7 +35,10 @@ export default function HomePage() {
       {spotlight && <TrendingSpotlight exp={spotlight} />}
       <CategoriesSection />
       <FeaturedSection loading={isLoading} experiences={featured ?? []} />
+      <ActivitiesSection />
+      <WildlifeSpotlight />
       <ValueSection />
+      <BookingStepsSection />
       <StatsSection />
       <TestimonialsSection />
       <GallerySection />
@@ -115,6 +122,20 @@ function Hero() {
             <span key={label} className="inline-flex items-center gap-2">
               <Icon className="h-4 w-4 text-forest-400" /> {label}
             </span>
+          ))}
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.7 }}
+          className="mt-8 grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/5 sm:grid-cols-4"
+        >
+          {heroMetrics.map((m) => (
+            <div key={m.label} className="bg-ink-950/50 p-4 text-center backdrop-blur">
+              <p className="font-display text-2xl font-extrabold text-white">{m.value}</p>
+              <p className="mt-0.5 text-xs text-ink-300">{m.label}</p>
+            </div>
           ))}
         </motion.div>
       </div>
@@ -230,25 +251,65 @@ function StatsSection() {
 }
 
 function TestimonialsSection() {
+  const [i, setI] = useState(0);
+  const go = (dir: number) => setI((prev) => (prev + dir + testimonials.length) % testimonials.length);
+  const t = testimonials[i];
+
   return (
     <section className="container-px py-20 sm:py-28">
-      <SectionHeading eyebrow="Trail tales" title="Loved by explorers" align="center" />
-      <div className="mt-12 grid gap-6 lg:grid-cols-3">
-        {testimonials.map((t, i) => (
-          <Reveal key={t.name} delay={i * 0.08}>
-            <figure className="card flex h-full flex-col p-7">
-              <Quote className="h-8 w-8 text-ember-500/40" />
-              <blockquote className="mt-4 flex-1 text-sm leading-relaxed text-ink-200">"{t.quote}"</blockquote>
-              <figcaption className="mt-6 flex items-center gap-3 border-t border-white/5 pt-5">
-                <img src={t.avatar} alt={t.name} className="h-11 w-11 rounded-full object-cover" />
-                <div>
-                  <p className="font-semibold text-white">{t.name}</p>
-                  <p className="text-xs text-ink-400">{t.role}</p>
-                </div>
-              </figcaption>
-            </figure>
-          </Reveal>
-        ))}
+      <SectionHeading
+        eyebrow="Trail tales"
+        title="What our travellers say"
+        subtitle="Real stories from real adventures. No fluff, just honest feedback."
+        align="center"
+      />
+      <div className="mx-auto mt-12 max-w-3xl">
+        <AnimatePresence mode="wait">
+          <motion.figure
+            key={i}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.4 }}
+            className="card p-8 text-center sm:p-10"
+          >
+            <Quote className="mx-auto h-10 w-10 text-ember-500/40" />
+            <blockquote className="mt-6 text-lg leading-relaxed text-ink-100">"{t.quote}"</blockquote>
+            <figcaption className="mt-8 flex flex-col items-center gap-2">
+              <img src={t.avatar} alt={t.name} className="h-14 w-14 rounded-full object-cover ring-2 ring-ember-400/30" />
+              <p className="font-display font-bold text-white">{t.name}</p>
+              <p className="text-xs text-ink-400">{t.role}</p>
+              <span className="chip mt-1">{t.trek}</span>
+            </figcaption>
+          </motion.figure>
+        </AnimatePresence>
+
+        <div className="mt-8 flex items-center justify-center gap-4">
+          <button
+            onClick={() => go(-1)}
+            aria-label="Previous testimonial"
+            className="grid h-11 w-11 place-items-center rounded-full border border-white/10 text-white transition hover:bg-white/5"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <div className="flex items-center gap-2">
+            {testimonials.map((_, idx) => (
+              <button
+                key={idx}
+                onClick={() => setI(idx)}
+                aria-label={`Go to testimonial ${idx + 1}`}
+                className={`h-2 rounded-full transition-all ${idx === i ? 'w-6 bg-ember-500' : 'w-2 bg-white/20 hover:bg-white/40'}`}
+              />
+            ))}
+          </div>
+          <button
+            onClick={() => go(1)}
+            aria-label="Next testimonial"
+            className="grid h-11 w-11 place-items-center rounded-full border border-white/10 text-white transition hover:bg-white/5"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+        </div>
       </div>
     </section>
   );
@@ -278,34 +339,92 @@ function GallerySection() {
 function FaqSection() {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section className="container-px py-20 sm:py-28">
-      <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-        <SectionHeading
-          eyebrow="Good to know"
-          title="Questions, answered"
-          subtitle="Still unsure? Tap the WhatsApp button any time and talk to a real adventure expert."
-        />
-        <div className="space-y-3">
-          {faqs.map((f, i) => (
-            <div key={f.q} className="card overflow-hidden">
-              <button
-                onClick={() => setOpen(open === i ? null : i)}
-                className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
+    <section className="relative overflow-hidden py-20 sm:py-28">
+      {/* soft ambient glow */}
+      <div className="pointer-events-none absolute -left-40 top-1/3 h-96 w-96 rounded-full bg-ember-500/10 blur-[120px]" />
+
+      <div className="container-px relative grid gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
+        {/* Left — sticky heading + support card */}
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <Reveal>
+            <span className="eyebrow">Good to know</span>
+            <h2 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] text-white sm:text-5xl">
+              Questions,
+              <br />
+              <span className="bg-gradient-to-r from-ember-400 to-ember-600 bg-clip-text text-transparent">answered.</span>
+            </h2>
+            <p className="mt-5 max-w-sm leading-relaxed text-ink-300">
+              Everything you need to know before booking your adventure. Still unsure? Talk to a real expert — not a bot.
+            </p>
+
+            <div className="mt-8 max-w-sm rounded-3xl border border-white/10 bg-gradient-to-br from-ember-500/10 to-forest-500/[0.06] p-6">
+              <div className="flex items-center gap-3">
+                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#25D366] text-white shadow-glow">
+                  <MessageCircle className="h-6 w-6" />
+                </span>
+                <div>
+                  <p className="font-display font-bold text-white">Still have questions?</p>
+                  <p className="text-xs text-ink-400">Real humans · avg. reply under 2 hours</p>
+                </div>
+              </div>
+              <a
+                href={whatsappLink('Hi YaatraExpress! I have a question before booking.')}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-primary mt-5 w-full"
               >
-                <span className="font-semibold text-white">{f.q}</span>
-                <ChevronDown className={`h-5 w-5 shrink-0 text-ember-400 transition ${open === i ? 'rotate-180' : ''}`} />
-              </button>
-              {open === i && (
-                <motion.p
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  className="px-6 pb-5 text-sm leading-relaxed text-ink-300"
-                >
-                  {f.a}
-                </motion.p>
-              )}
+                Chat on WhatsApp <ArrowRight className="h-4 w-4" />
+              </a>
             </div>
-          ))}
+          </Reveal>
+        </div>
+
+        {/* Right — accordion */}
+        <div className="space-y-3">
+          {faqs.map((f, i) => {
+            const isOpen = open === i;
+            return (
+              <Reveal key={f.q} delay={Math.min(i, 5) * 0.05}>
+                <div
+                  className={`overflow-hidden rounded-2xl border backdrop-blur transition-colors duration-300 ${
+                    isOpen
+                      ? 'border-ember-400/40 bg-ember-500/[0.05]'
+                      : 'border-white/10 bg-ink-900/40 hover:border-white/20'
+                  }`}
+                >
+                  <button
+                    onClick={() => setOpen(isOpen ? null : i)}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left sm:px-6"
+                  >
+                    <span className={`font-semibold transition-colors ${isOpen ? 'text-ember-200' : 'text-white'}`}>
+                      {f.q}
+                    </span>
+                    <span
+                      className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-all duration-300 ${
+                        isOpen
+                          ? 'rotate-[135deg] border-ember-400/50 bg-ember-500/20 text-ember-300'
+                          : 'border-white/15 text-ink-300'
+                      }`}
+                    >
+                      <Plus className="h-4 w-4" />
+                    </span>
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.3, ease: 'easeInOut' }}
+                      >
+                        <p className="px-5 pb-5 text-sm leading-relaxed text-ink-300 sm:px-6">{f.a}</p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </Reveal>
+            );
+          })}
         </div>
       </div>
     </section>
